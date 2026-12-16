@@ -86,7 +86,7 @@ app.post('/api/auth/signup', async (req, res) => {
         if (error) return res.status(400).json({ error: error.message });
         res.json({ message: "Kayıt başarılı", data });
     } catch (err) {
-        if (err instanceof z.ZodError) return res.status(400).json({ error: err.errors[0].message });
+        if (err instanceof z.ZodError) return res.status(400).json({ error: err.issues[0].message });
         res.status(500).json({ error: "Sunucu hatası" });
     }
 });
@@ -295,7 +295,7 @@ app.post('/api/todos', authenticateUser, async (req, res) => {
         
         res.json(todo);
     } catch(err) {
-        if (err instanceof z.ZodError) return res.status(400).json({ error: err.errors[0].message });
+        if (err instanceof z.ZodError) return res.status(400).json({ error: err.issues[0].message });
         res.status(500).json({ error: "Sunucu hatası" });
     }
 });
