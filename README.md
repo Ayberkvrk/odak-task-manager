@@ -1,5 +1,7 @@
 # odak. — Task Manager
 
+[![tests](https://github.com/Ayberkvrk/odak-task-manager/actions/workflows/tests.yml/badge.svg)](https://github.com/Ayberkvrk/odak-task-manager/actions/workflows/tests.yml)
+
 A full-stack to-do app with user accounts, categories, due dates and reminders. The interface is in Turkish.
 
 **Stack:** Node.js · Express 5 · Supabase (auth and database) · Firestore (optional copy) · Zod validation · vanilla JavaScript + Tailwind (CDN) · PWA · Docker · Vercel (frontend) / Render (backend)
@@ -18,7 +20,7 @@ A full-stack to-do app with user accounts, categories, due dates and reminders. 
 ## Project structure
 
 ```
-backend/    Express API (index.js), Dockerfile
+backend/    Express API (index.js), tests (test/), Dockerfile
 frontend/   static app (index.html, app.js, service worker, manifest)
 docker-compose.yml   runs backend (4000) and frontend via Nginx (8080)
 vercel.json          routes all traffic to frontend/
@@ -45,6 +47,16 @@ cd backend && npm ci && npm start     # API on :4000
 ```
 
 The frontend talks to `http://localhost:4000/api` when opened from `localhost`, and to the hosted API otherwise. Change `API_URL` at the top of `frontend/app.js` if you deploy your own backend.
+
+## Tests
+
+The API tests use Node's built-in test runner and a fake Supabase client, so they need no Supabase project, secrets or network:
+
+```bash
+cd backend && npm ci && npm test
+```
+
+They cover authentication (Bearer token and cookie), signup and task validation, and check that every query is scoped to the signed-in user. GitHub Actions runs them on every push (Node 22 and 24).
 
 ## Configuration
 
