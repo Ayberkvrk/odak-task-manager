@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  # Backend servisi tanımı
+  backend:
+    build: 
+      context: ./backend    # Dockerfile'ın bulunduğu dizin
+    container_name: todo-backend
+    ports:
+      - "4000:4000"         # Makinedeki 4000 portunu konteynerdaki 4000'e yönlendirir
+    environment:
+      - PORT=4000
+    env_file:
+      - ./backend/.env
+    restart: unless-stopped # Beklenmedik kapanmalarda otomatik yeniden başlat
+
+  # Frontend servisi tanımı
+  frontend:
+    build: 
+      context: ./frontend   # Frontend Dockerfile'ın bulunduğu dizin
+    container_name: todo-frontend
+    ports:
+      - "8080:80"           # Makinedeki 8080 portundan Nginx'e (80) erişim sağlar
+    depends_on:
+      - backend             # Önce backend'in ayağa kalkmasını bekler
+    restart: unless-stopped

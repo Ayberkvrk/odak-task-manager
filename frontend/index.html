@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>odak.</title>
+  <meta name="description" content="odak. ile görevlerinizi profesyonelce yönetin.">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0A0A0A">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ODAK.">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace'],
+          },
+          colors: {
+            ink: '#0A0A0A',
+            paper: '#FFFFFF',
+            subtle: '#F4F4F4',
+            grid: '#E5E5E5',
+            accent: '#0044FF',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      border-radius: 0px !important;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: #FFFFFF;
+      color: #0A0A0A;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .bg-grid {
+      background-size: 24px 24px;
+      background-image: linear-gradient(to right, rgba(10, 10, 10, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(10, 10, 10, 0.04) 1px, transparent 1px);
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #fff;
+      border-left: 1px solid #0A0A0A;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #0A0A0A;
+    }
+
+    input:focus,
+    select:focus,
+    button:focus {
+      outline: 2px solid #0044FF !important;
+      outline-offset: -2px;
+    }
+
+    .active-tab {
+      border-left: 4px solid #0044FF !important;
+      background: rgba(0, 68, 255, 0.05) !important;
+      color: #0A0A0A !important;
+      font-weight: 700 !important;
+    }
+
+    #category-list {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #category-list.open {
+      max-height: 600px;
+    }
+
+    .task-tab {
+      border-left: 4px solid transparent;
+      transition: all 0.1s;
+    }
+
+    .task-tab:hover:not(.active-tab) {
+      border-left-color: #0A0A0A !important;
+      background: #F4F4F4 !important;
+    }
+
+    .cat-btn {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #0A0A0A;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+      flex-shrink: 0;
+    }
+
+    .cat-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .cat-btn.selected {
+      transform: scale(1.1);
+      box-shadow: 3px 3px 0 0 #0A0A0A;
+    }
+
+    .shadow-hard {
+      box-shadow: 4px 4px 0 0 #0A0A0A;
+    }
+
+    .shadow-sm-hard {
+      box-shadow: 2px 2px 0 0 #0A0A0A;
+    }
+
+    .shadow-hard-lg {
+      box-shadow: 8px 8px 0 0 #0A0A0A;
+    }
+
+    .flatpickr-calendar {
+      border: 2px solid #0A0A0A !important;
+      box-shadow: 6px 6px 0 0 #0A0A0A !important;
+      font-family: 'Space Mono', monospace !important;
+    }
+
+    .flatpickr-day {
+      border-radius: 0 !important;
+    }
+
+    .flatpickr-day.selected {
+      background: #0044FF !important;
+      border-color: #0044FF !important;
+    }
+
+    .flatpickr-day:hover {
+      background: #F4F4F4 !important;
+    }
+
+    .d-none {
+      display: none !important;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #task-list>* {
+      animation: slideIn 0.18s ease forwards;
+    }
+
+    #date-display {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toggle-icon {
+      transition: transform 0.2s;
+    }
+
+    #category-toggle.open .toggle-icon {
+      transform: rotate(180deg);
+    }
+    
+    #category-toggle:focus {
+      outline: none !important;
+    }
+
+    /* DARK MODE OVERRIDES */
+    .dark-theme, .dark-theme body {
+        background-color: #0A0A0A !important;
+        color: #F4F4F4 !important;
+    }
+    .dark-theme .bg-white {
+        background-color: #0A0A0A !important;
+    }
+    .dark-theme .bg-ink {
+        background-color: #F4F4F4 !important;
+        color: #0A0A0A !important;
+    }
+    .dark-theme .text-ink {
+        color: #F4F4F4 !important;
+    }
+    .dark-theme .text-white {
+        color: #0A0A0A !important;
+    }
+    .dark-theme .border-ink, .dark-theme .divide-ink > * {
+        border-color: #333333 !important;
+    }
+    .dark-theme .border-b.border-ink, .dark-theme .border-t.border-ink, .dark-theme .border-r.border-ink, .dark-theme .border-l.border-ink {
+        border-color: #333333 !important;
+    }
+    .dark-theme .bg-subtle {
+        background-color: #141414 !important;
+    }
+    .dark-theme input, .dark-theme select {
+        background-color: #141414 !important;
+        color: #F4F4F4 !important;
+        border-color: #333333 !important;
+    }
+    .dark-theme .bg-grid {
+        background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px) !important;
+    }
+    .dark-theme .bg-neutral-100 {
+        background-color: #1a1a1a !important;
+    }
+    .dark-theme .bg-neutral-800 {
+        background-color: #d4d4d4 !important;
+    }
+    .dark-theme .text-neutral-500, .dark-theme .text-neutral-600 {
+        color: #888888 !important;
+    }
+    .dark-theme .text-neutral-700 {
+        color: #a3a3a3 !important;
+    }
+    .dark-theme .hover\:bg-neutral-100:hover {
+        background-color: #222222 !important;
+    }
+    .dark-theme .shadow-hard, .dark-theme .shadow-hard-lg {
+        box-shadow: 4px 4px 0 0 #333333 !important;
+    }
+    .dark-theme .shadow-sm-hard {
+        box-shadow: 2px 2px 0 0 #333333 !important;
+    }
+    .dark-theme .shadow-hard-lg {
+        box-shadow: 8px 8px 0 0 #333333 !important;
+    }
+    .dark-theme .cat-btn {
+        border-color: #F4F4F4;
+    }
+    .dark-theme .cat-btn.selected {
+        box-shadow: 3px 3px 0 0 #F4F4F4;
+    }
+    .modal-overlay {
+        background: rgba(255,255,255,0.95) !important;
+    }
+    .dark-theme .modal-overlay {
+        background: rgba(10, 10, 10, 0.95) !important;
+    }
+    .dark-theme .flatpickr-calendar {
+        background: #1a1a1a !important;
+        border-color: #333 !important;
+        box-shadow: 4px 4px 0 0 #333 !important;
+    }
+    .dark-theme .flatpickr-day, 
+    .dark-theme .flatpickr-weekday, 
+    .dark-theme .flatpickr-month,
+    .dark-theme .flatpickr-current-month .flatpickr-monthDropdown-months {
+        color: #d4d4d4 !important;
+        background: #1a1a1a !important;
+    }
+    .dark-theme .flatpickr-day.flatpickr-disabled,
+    .dark-theme .flatpickr-day.flatpickr-disabled:hover {
+        color: #444444 !important;
+        background: transparent !important;
+        cursor: not-allowed !important;
+    }
+    .dark-theme .flatpickr-day.prevMonthDay:not(.flatpickr-disabled), 
+    .dark-theme .flatpickr-day.nextMonthDay:not(.flatpickr-disabled) {
+        color: #555555 !important;
+    }
+    .dark-theme span.flatpickr-weekday {
+        color: #888 !important;
+    }
+    .dark-theme .flatpickr-day:hover {
+        background: #333 !important;
+    }
+    .dark-theme .flatpickr-day.selected {
+        background: #0044FF !important;
+        color: #fff !important;
+        border-color: #0044FF !important;
+    }
+    /* END DARK MODE */
+    
+    @media screen and (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- BOOT SCREEN -->
+  <div id="boot-screen" class="fixed inset-0 z-[999] bg-white flex flex-col items-center justify-center transition-opacity duration-300">
+    <div class="font-mono text-xs font-bold uppercase tracking-widest text-ink mb-4 flex items-center gap-2"><span class="w-2 h-2 bg-accent inline-block"></span>SİSTEM BAŞLATILIYOR</div>
+    <div class="w-48 h-1 bg-neutral-200"><div class="h-full bg-ink animate-[pulse_1s_ease-in-out_infinite]"></div></div>
+  </div>
+
+  <!-- TOP SYSTEM BAR -->
+  <div
+    class="w-full border-b border-ink px-5 py-2 flex items-center justify-between font-mono text-[11px] tracking-widest uppercase bg-white shrink-0 z-30">
+    <div class="flex items-center gap-5">
+      <span class="font-bold flex items-center gap-2">
+        <span class="w-2.5 h-2.5 bg-accent inline-block"></span>
+        ODAK.
+      </span>
+      <span class="text-neutral-400 hidden md:block">|</span>
+      <span class="text-neutral-500 hidden md:block">SCALE: 1:1 METRIC</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="text-neutral-500 hidden lg:block">MODE: GÖREV KOORDİNATÖRÜ</span>
+      <button id="sidebar-open-btn"
+        class="lg:hidden border border-ink px-2.5 py-1 text-[10px] font-bold hover:bg-neutral-100 transition-colors">☰
+        MENÜ</button>
+      <div class="px-2.5 py-0.5 bg-accent text-white font-bold text-[10px]">CANLI</div>
+    </div>
+  </div>
+
+  <div class="flex-1 flex relative overflow-hidden">
+
+    <!-- AUTH SCREEN -->
+    <div id="auth-wrapper"
+      class="modal-overlay absolute inset-0 z-50 bg-grid flex items-center justify-center p-4 transition-all duration-200">
+      <div class="w-full max-w-md bg-white border-2 border-ink shadow-hard-lg">
+        <div class="border-b border-ink px-5 py-3 bg-subtle flex items-center justify-between font-mono text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 bg-accent inline-block"></span>
+            <span class="font-bold tracking-wider uppercase">AUTH_MODULE // SEC_01</span>
+          </div>
+        </div>
+        <div class="p-7">
+          <div class="mb-6">
+            <h1 class="text-2xl font-bold tracking-tight uppercase">Erişim Protokolü</h1>
+            <p class="font-mono text-xs text-neutral-500 mt-1 uppercase tracking-wider">Oturum başlatmak için kimlik
+              bilgilerini girin</p>
+          </div>
+          <div class="grid grid-cols-2 border border-ink mb-6 font-mono text-xs uppercase font-bold tracking-wider">
+            <button id="tab-login"
+              class="py-2.5 px-4 text-center bg-ink text-white hover:bg-neutral-800 transition-colors border-r border-ink">[
+              01 ] Giriş Yap</button>
+            <button id="tab-signup"
+              class="py-2.5 px-4 text-center bg-white text-neutral-500 hover:bg-neutral-100 hover:text-ink transition-colors">[
+              02 ] Kayıt Ol</button>
+          </div>
+          <form id="auth-form" class="space-y-4">
+            <div id="name-group" class="space-y-4" style="display:none;">
+              <div class="space-y-1.5">
+                <label for="name-input"
+                  class="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600">Operatör Adı
+                  Soyadı</label>
+                <input type="text" id="name-input" placeholder="AD SOYAD"
+                  class="w-full border border-ink px-3.5 py-2.5 font-mono text-xs bg-white text-ink placeholder:text-neutral-400 focus:bg-subtle transition-all">
+              </div>
+              
+              <div class="space-y-1.5">
+                <label for="birth-input" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600">Doğum Tarihi</label>
+                <input type="text" id="birth-input" placeholder="GÜN / AY / YIL" class="w-full border border-ink px-3.5 py-2.5 font-mono text-xs bg-white text-ink placeholder:text-neutral-400 focus:bg-subtle transition-all cursor-pointer" readonly>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <label for="email-input"
+                class="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600">Ağ Kimliği
+                (E-posta)</label>
+              <input type="email" id="email-input" placeholder="KULLANICI@DOMAIN.COM"
+                class="w-full border border-ink px-3.5 py-2.5 font-mono text-xs bg-white text-ink placeholder:text-neutral-400 focus:bg-subtle transition-all">
+            </div>
+            <div class="space-y-1.5">
+              <label for="password-input"
+                class="block font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600">Güvenlik
+                Parolası</label>
+              <input type="password" id="password-input" placeholder="••••••••••••"
+                class="w-full border border-ink px-3.5 py-2.5 font-mono text-xs bg-white text-ink placeholder:text-neutral-400 focus:bg-subtle transition-all">
+            </div>
+            <div class="pt-4 border-t border-dashed border-ink">
+              <button type="button" id="auth-action-btn"
+                class="w-full py-3.5 px-6 bg-accent hover:bg-blue-700 active:bg-blue-800 text-white font-mono text-xs font-bold tracking-widest uppercase transition-all flex items-center justify-center gap-3 border border-ink shadow-hard">
+                <span>Yetkilendirmeyi Yürüt</span><span class="font-sans text-sm">→</span>
+              </button>
+            </div>
+          </form>
+          <p id="auth-message"
+            class="text-red-600 text-center font-mono text-xs font-bold mt-3 empty:hidden uppercase tracking-wide"></p>
+        </div>
+        <div
+          class="border-t border-ink px-5 py-2.5 bg-subtle font-mono text-[10px] text-neutral-500 flex justify-between">
+          <span>SEC_HASH: 0x99F4A2</span><span>GRID_VER: 2.0.0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard-wrapper" class="flex-1 flex w-full h-full overflow-hidden" style="display:none;">
+
+      <div id="sidebar-overlay" class="fixed inset-0 z-40 lg:hidden bg-ink/60" style="display:none;"></div>
+
+      <!-- SIDEBAR -->
+      <aside id="app-sidebar"
+        class="fixed lg:static top-0 left-0 h-full w-72 bg-white border-r border-ink flex flex-col z-50 transition-transform duration-300 transform -translate-x-full lg:translate-x-0 shrink-0">
+        <div class="flex flex-col overflow-y-auto flex-1">
+          <div class="p-6 border-b border-ink bg-white">
+            <div
+              class="font-mono text-[10px] text-accent font-bold uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 bg-accent inline-block"></span>
+              GÖREV DAĞITIM SİSTEMİ
+            </div>
+            <div class="flex items-center justify-between">
+              <h2 class="text-xl font-bold tracking-tight uppercase">odak.</h2>
+            </div>
+            <button id="sidebar-close-btn"
+              class="lg:hidden mt-3 font-mono text-[11px] border border-ink px-2 py-1 hover:bg-neutral-100 transition-colors uppercase font-bold">✕
+              Kapat</button>
+          </div>
+
+          <div class="py-3">
+            <div class="px-6 pb-2 font-mono text-[10px] uppercase font-bold text-neutral-400 tracking-wider">Görünümler
+              & Filtreler</div>
+            <nav class="space-y-0.5 sidebar-nav">
+              <a href="#"
+                class="task-tab active-tab group flex items-center gap-3 px-6 py-2.5 text-ink font-medium text-sm transition-colors"
+                data-filter="all">
+                <span class="font-mono text-xs text-neutral-400">01</span><span class="uppercase tracking-wide">Tüm
+                  Kayıtlar</span>
+              </a>
+              <a href="#"
+                class="task-tab group flex items-center gap-3 px-6 py-2.5 text-neutral-600 hover:text-ink font-medium text-sm transition-colors"
+                data-filter="pending">
+                <span class="font-mono text-xs text-neutral-400">02</span><span
+                  class="uppercase tracking-wide">Bekleyenler</span>
+              </a>
+              <a href="#"
+                class="task-tab group flex items-center gap-3 px-6 py-2.5 text-neutral-600 hover:text-ink font-medium text-sm transition-colors"
+                data-filter="overdue">
+                <span class="font-mono text-xs text-red-500">03</span><span
+                  class="uppercase tracking-wide">Gecikenler</span>
+              </a>
+              <a href="#"
+                class="task-tab group flex items-center gap-3 px-6 py-2.5 text-neutral-600 hover:text-ink font-medium text-sm transition-colors"
+                data-filter="completed">
+                <span class="font-mono text-xs text-neutral-400">04</span><span
+                  class="uppercase tracking-wide">Tamamlananlar</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="border-t border-ink pt-3 pb-2">
+            <button id="category-toggle"
+              class="w-full px-6 pb-2 flex items-center justify-between font-mono text-[10px] uppercase font-bold text-neutral-600 hover:text-ink tracking-wider text-left">
+              <span>Kategoriler</span>
+              <span class="font-mono text-[10px] text-neutral-400 toggle-icon">[ ▼ ]</span>
+            </button>
+            <div id="category-list" class="sidebar-nav">
+              <div
+                class="task-tab group flex items-center gap-3 px-6 py-2.5 text-neutral-600 hover:text-ink font-medium text-sm transition-colors cursor-pointer"
+                data-filter="color:blue">
+                <span class="w-2.5 h-2.5 bg-accent border border-ink inline-block"></span><span
+                  class="uppercase tracking-wide font-mono text-xs">Mavi</span>
+              </div>
+              <div
+                class="task-tab group flex items-center gap-3 px-6 py-2.5 text-neutral-600 hover:text-ink font-medium text-sm transition-colors cursor-pointer"
+                data-filter="color:purple">
+                <span class="w-2.5 h-2.5 bg-purple-600 border border-ink inline-block"></span><span
+                  class="uppercase tracking-wide font-mono text-xs">Mor</span>
+              </div>
+              <div
+                class="task-tab group flex items-center gap-3 px-6 py-2.5 text-neutral-600 hover:text-ink font-medium text-sm transition-colors cursor-pointer"
+                data-filter="color:red">
+                <span class="w-2.5 h-2.5 bg-red-600 border border-ink inline-block"></span><span
+                  class="uppercase tracking-wide font-mono text-xs">Kırmızı</span>
+              </div>
+              <div
+                class="task-tab group flex items-center gap-3 px-6 py-2.5 text-neutral-600 hover:text-ink font-medium text-sm transition-colors cursor-pointer"
+                data-filter="color:green">
+                <span class="w-2.5 h-2.5 bg-emerald-600 border border-ink inline-block"></span><span
+                  class="uppercase tracking-wide font-mono text-xs">Yeşil</span>
+              </div>
+              <div
+                class="task-tab group flex items-center gap-3 px-6 py-2.5 text-neutral-600 hover:text-ink font-medium text-sm transition-colors cursor-pointer"
+                data-filter="color:yellow">
+                <span class="w-2.5 h-2.5 bg-yellow-400 border border-ink inline-block"></span><span
+                  class="uppercase tracking-wide font-mono text-xs">Sarı</span>
+              </div>
+              <div
+                class="task-tab group flex items-center gap-3 px-6 py-2.5 text-neutral-600 hover:text-ink font-medium text-sm transition-colors cursor-pointer"
+                data-filter="color:pink">
+                <span class="w-2.5 h-2.5 bg-pink-500 border border-ink inline-block"></span><span
+                  class="uppercase tracking-wide font-mono text-xs">Pembe</span>
+              </div>
+              <div class="px-6 py-2 border-t border-ink bg-white">
+                <button id="add-custom-cat-btn" class="w-full border-2 border-dashed border-ink py-1.5 font-mono text-[10px] uppercase font-bold text-ink hover:bg-neutral-100 transition-colors">+ Özel Kategori</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-ink bg-subtle">
+            <button id="nav-pricing-btn"
+              class="w-full px-6 py-4 flex items-center justify-between font-mono text-[11px] uppercase font-bold text-accent hover:bg-white hover:text-blue-800 tracking-wider text-left transition-colors group border-b border-ink">
+              <span class="flex items-center gap-2">✦ ÜYELİK & PLANLAR</span>
+              <span class="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+            </button>
+            <button id="install-app-btn"
+              class="hidden w-full px-6 py-4 items-center justify-between font-mono text-[11px] uppercase font-bold text-ink bg-[#0044FF]/10 hover:bg-[#0044FF]/20 tracking-wider text-left transition-colors group border-b border-ink">
+              <span class="flex items-center gap-2">📱 UYGULAMAYI İNDİR</span>
+              <span class="opacity-0 group-hover:opacity-100 transition-opacity">↓</span>
+            </button>
+        </div>
+
+        <div class="border-t border-ink p-4 bg-subtle shrink-0">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-9 h-9 bg-ink text-white font-mono font-bold text-xs flex items-center justify-center border border-ink">
+                <span class="user-avatar">A</span>
+              </div>
+              <div class="overflow-hidden">
+                <div class="font-bold text-xs tracking-tight uppercase truncate flex items-center gap-2" id="welcome-text">
+                  Yönetici <div class="w-1.5 h-1.5 bg-emerald-500 border border-ink shrink-0" title="Çevrimiçi"></div>
+                </div>
+                <div class="font-mono text-[10px] text-neutral-500 uppercase">BAŞ OPERATÖR</div>
+              </div>
+            </div>
+            <button id="nav-settings-btn" class="w-8 h-8 border-2 border-ink bg-white flex items-center justify-center hover:bg-neutral-200 transition-colors shadow-sm-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none shrink-0" title="Sistem Ayarları">
+               <span class="w-2.5 h-2.5 bg-ink"></span>
+            </button>
+          </div>
+          <button id="logout-btn"
+            class="w-full py-2 px-3 bg-white hover:bg-ink hover:text-white text-neutral-700 border border-ink font-mono text-[11px] uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-2">
+            <span>Oturumu Sonlandır</span><span>⎋</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="flex-1 flex flex-col bg-white bg-grid overflow-y-auto">
+        <header
+          class="border-b border-ink px-6 md:px-8 py-5 bg-white flex flex-col md:flex-row md:items-center md:justify-between gap-4 shrink-0">
+          <div>
+            <div
+              class="flex items-center gap-2 font-mono text-[10px] text-accent font-bold uppercase tracking-wider mb-1">
+              <span>CANVAS // 01</span><span>•</span><span class="text-neutral-500">ANA GÖREV KAYIT DEFTERİ</span>
+            </div>
+            <h3 class="text-3xl font-bold tracking-tight uppercase">Görev Panosu</h3>
+            <p class="font-mono text-[11px] text-neutral-500 mt-0.5 uppercase tracking-wide" id="date-display">—</p>
+          </div>
+          <div
+            class="hidden lg:flex border border-ink px-3 py-2 font-mono text-xs bg-white uppercase font-bold text-neutral-500">
+            BUILD: 2025-A</div>
+        </header>
+
+        <div class="p-5 md:p-8 space-y-8 flex-1 flex flex-col max-w-6xl w-full mx-auto">
+
+          <!-- ADD TASK -->
+          <section class="add-task-box border-2 border-ink bg-white shadow-hard-lg">
+            <div class="border-b border-ink px-5 py-2.5 bg-subtle flex items-center justify-between font-mono text-xs">
+              <div class="flex items-center gap-2 font-bold uppercase tracking-wider">
+                <span class="w-2 h-2 bg-ink inline-block"></span>
+                <span>YENİ GÖREV DİREKTİFİ // GİRİŞ FORMU</span>
+              </div>
+              <span class="text-neutral-500 text-[11px]">GRID_SPEC: 1PX SOLID</span>
+            </div>
+            <div class="p-5">
+              <div class="grid grid-cols-1 md:grid-cols-12 border border-ink">
+                <div
+                  class="md:col-span-12 lg:col-span-5 p-3.5 border-b lg:border-b-0 lg:border-r border-ink flex flex-col justify-center">
+                  <label for="task-input"
+                    class="font-mono text-[10px] uppercase font-bold tracking-widest text-neutral-500 mb-2">Direktif
+                    Açıklaması</label>
+                  <input type="text" id="task-input" placeholder="GÖREVİ BURAYA GİRİN..."
+                    class="w-full font-mono text-sm border-b border-neutral-300 py-1.5 bg-transparent placeholder:text-neutral-400 focus:border-accent focus:outline-none mb-3">
+                  
+                  <label for="task-desc-input"
+                    class="font-mono text-[10px] uppercase font-bold tracking-widest text-neutral-500 mb-2">Alt Açıklama
+                    (İsteğe Bağlı)</label>
+                  <input type="text" id="task-desc-input" placeholder="AÇIKLAMAYI GİRİN..."
+                    class="w-full font-mono text-xs border-b border-neutral-300 py-1.5 bg-transparent placeholder:text-neutral-400 focus:border-accent focus:outline-none">
+                </div>
+                <div
+                  class="md:col-span-4 lg:col-span-2 p-3.5 border-b md:border-b-0 md:border-r border-ink flex flex-col justify-center">
+                  <label for="date-input"
+                    class="font-mono text-[10px] uppercase font-bold tracking-widest text-neutral-500 mb-2">Hedef
+                    Tarihi</label>
+                  <input type="text" id="date-input" placeholder="TARİH SEÇ"
+                    class="w-full font-mono text-xs border border-ink px-2.5 py-1.5 bg-white text-ink focus:outline-none uppercase cursor-pointer">
+                </div>
+                <div
+                  class="md:col-span-4 lg:col-span-2 p-3.5 border-b md:border-b-0 md:border-r border-ink flex flex-col justify-center">
+                  <label for="time-input"
+                    class="font-mono text-[10px] uppercase font-bold tracking-widest text-neutral-500 mb-2">Uygulama
+                    Saati</label>
+                  <input type="text" id="time-input" placeholder="09:00"
+                    class="w-full font-mono text-xs border border-ink px-2.5 py-1.5 bg-white text-ink focus:outline-none">
+                </div>
+                <div class="md:col-span-4 lg:col-span-3 p-3.5 bg-subtle/50 flex flex-col justify-center">
+                  <label
+                    class="font-mono text-[10px] uppercase font-bold tracking-widest text-neutral-500 mb-2">Kategori</label>
+                  <div id="form-cat-options" class="flex items-center gap-2.5 flex-wrap">
+                    <input type="hidden" id="category-value" value="">
+                    <div class="cat-btn selected flex items-center justify-center bg-white" data-val="" title="Kategori Yok">
+                      <span class="text-[10px] font-bold" style="color: #0A0A0A; line-height: 1;">✕</span>
+                    </div>
+                    <div class="cat-btn" style="background:#0044FF;" data-val="Mavi"></div>
+                    <div class="cat-btn" style="background:#7c3aed;" data-val="Mor"></div>
+                    <div class="cat-btn" style="background:#dc2626;" data-val="Kırmızı"></div>
+                    <div class="cat-btn" style="background:#059669;" data-val="Yeşil"></div>
+                    <div class="cat-btn" style="background:#facc15;" data-val="Sarı"></div>
+                    <div class="cat-btn" style="background:#ec4899;" data-val="Pembe"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 flex justify-end">
+                <button type="button" id="add-task-btn"
+                  class="w-full md:w-auto px-8 py-3 bg-accent hover:bg-blue-700 active:bg-blue-800 text-white font-mono text-xs font-bold uppercase tracking-widest border border-ink shadow-hard transition-all flex items-center justify-center gap-3">
+                  <span>+ Kayda İşle</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- TASK LIST -->
+          <section class="task-list-container flex-1 flex flex-col">
+            <div class="flex items-center justify-between mb-3 font-mono text-xs">
+              <div class="flex items-center gap-2 uppercase font-bold text-neutral-700">
+                <span class="w-2 h-2 border border-ink inline-block"></span>
+                <span>Aktif Görev Sırası</span>
+              </div>
+              <div class="text-[11px] text-neutral-400 uppercase">DURUM: [ DİNLENİYOR ]</div>
+            </div>
+            <ul id="task-list"
+              class="w-full flex-1 border border-ink bg-white min-h-[300px] divide-y divide-ink flex flex-col"></ul>
+          </section>
+
+          <!-- PRICING CONTAINER (Gizli) -->
+          <section id="pricing-container" class="flex-1 hidden flex-col p-6 overflow-y-auto">
+            <div class="max-w-4xl w-full mx-auto pb-10">
+              <h2 class="font-mono text-2xl font-bold uppercase tracking-widest text-ink mb-2">Abonelik & Planlar</h2>
+              <p class="font-mono text-xs text-neutral-500 uppercase tracking-widest mb-10 pb-4 border-b border-ink">Uygulama İçi Ayrıcalıkları Keşfedin ve İş Akışınızı Hızlandırın</p>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Free Plan -->
+                <div class="border-2 border-ink p-8 flex flex-col bg-white">
+                  <div class="font-mono text-[10px] uppercase font-bold tracking-widest text-neutral-500 mb-2">Mevcut Plan</div>
+                  <div class="font-mono text-2xl font-bold uppercase tracking-widest text-ink mb-1">Standart</div>
+                  <div class="font-mono text-xl font-bold text-ink mb-8">₺0 <span class="text-xs text-neutral-500 font-normal">/ay</span></div>
+                  
+                  <ul class="font-mono text-[11px] text-ink space-y-4 mb-10 flex-1 flex flex-col uppercase tracking-wide">
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Temel Görev Yönetimi</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Sürükle Bırak Sıralama</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Tarayıcı Bildirimleri</li>
+                    <li class="flex items-start gap-3 text-neutral-400"><span class="text-neutral-300 font-bold mt-0.5">✕</span> Özel Renk ve Kategoriler</li>
+                    <li class="flex items-start gap-3 text-neutral-400"><span class="text-neutral-300 font-bold mt-0.5">✕</span> Projesel Etiketleme</li>
+                    <li class="flex items-start gap-3 text-neutral-400"><span class="text-neutral-300 font-bold mt-0.5">✕</span> E-Posta Hatırlatıcıları</li>
+                  </ul>
+                  
+                  <button class="w-full py-3.5 bg-neutral-200 text-neutral-500 font-mono text-xs font-bold uppercase tracking-widest border border-neutral-300 cursor-not-allowed">
+                    Mevcut Paket
+                  </button>
+                </div>
+
+                <!-- Pro Plan (Monthly) -->
+                <div class="border-2 border-ink p-8 flex flex-col bg-white relative">
+                  <div class="font-mono text-[10px] uppercase font-bold tracking-widest text-accent mb-2">Premium (Aylık)</div>
+                  <div class="font-mono text-2xl font-bold uppercase tracking-widest text-ink mb-1">Odak Pro</div>
+                  <div class="font-mono text-xl font-bold text-ink mb-8">₺39 <span class="text-xs text-neutral-500 font-normal">/ay</span></div>
+                  
+                  <ul class="font-mono text-[11px] text-ink space-y-4 mb-10 flex-1 flex flex-col uppercase tracking-wide">
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Tüm Standart Özellikler</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Özel Renk ve Kategoriler</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Projesel Etiketleme</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> E-Posta Hatırlatıcıları</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> İleri Düzey Önceliklendirme</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Öncelikli Destek</li>
+                  </ul>
+                  
+                  <button class="w-full py-3.5 bg-white hover:bg-neutral-100 text-ink font-mono text-xs font-bold uppercase tracking-widest border border-ink transition-all flex items-center justify-center gap-2" onclick="upgradeToPro()">
+                    <span>Aylık Başla</span>
+                  </button>
+                </div>
+
+                <!-- Pro Plan (Yearly) -->
+                <div class="border-2 border-accent p-8 flex flex-col bg-blue-50/30 relative overflow-hidden shadow-hard">
+                  <div class="absolute top-6 right-6 bg-accent text-white font-mono text-[9px] uppercase font-bold tracking-widest px-2.5 py-1">En Avantajlı</div>
+                  <div class="font-mono text-[10px] uppercase font-bold tracking-widest text-accent mb-2">Premium (Yıllık)</div>
+                  <div class="font-mono text-2xl font-bold uppercase tracking-widest text-ink mb-1">Odak Pro</div>
+                  <div class="font-mono text-xl font-bold text-ink mb-8">₺390 <span class="text-xs text-neutral-500 font-normal">/yıl (Aylık ₺32.5)</span></div>
+                  
+                  <ul class="font-mono text-[11px] text-ink space-y-4 mb-10 flex-1 flex flex-col uppercase tracking-wide">
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Tüm Standart Özellikler</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Özel Renk ve Kategoriler</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Projesel Etiketleme</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> E-Posta Hatırlatıcıları</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> İleri Düzey Önceliklendirme</li>
+                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Öncelikli Destek</li>
+                  </ul>
+                  
+                  <button class="w-full py-3.5 bg-accent hover:bg-blue-700 active:bg-blue-800 text-white font-mono text-xs font-bold uppercase tracking-widest border border-ink shadow-hard transition-all flex items-center justify-center gap-2" onclick="upgradeToPro()">
+                    <span>Yıllık Geç</span> <span>→</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <footer
+          class="border-t border-ink px-8 py-2.5 bg-white font-mono text-[11px] text-neutral-500 flex flex-wrap items-center justify-between gap-3 mt-auto shrink-0">
+          <div class="flex items-center gap-6">
+            <span>GRID: 24PX MODÜL</span>
+            <span>SINIR: 1.0PX SOLID #0A0A0A</span>
+            <span>RADIUS: 0.0PX</span>
+          </div>
+          <span>SPEC: MİMARİ MİNİMALİZM</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 flex flex-col gap-2 z-[200]"></div>
+
+  <!-- REMINDER MODAL -->
+  <div id="reminder-modal" class="d-none fixed bottom-8 right-8 z-[150] transition-all pointer-events-none">
+    <div
+      class="bg-white w-full max-w-sm border-2 border-ink shadow-hard-lg scale-95 transition-transform origin-bottom-right pointer-events-auto"
+      id="reminder-modal-box">
+      <div
+        class="border-b border-ink px-4 py-2.5 bg-accent text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 bg-white inline-block animate-pulse"></span>ALARM
+        </div>
+        <button id="reminder-close-x" class="text-white hover:opacity-70 transition-opacity">✕</button>
+      </div>
+      <div class="p-6 text-center flex flex-col items-center">
+        <h3 class="font-bold text-lg uppercase tracking-tight text-ink mb-2">Görev Zamanı</h3>
+        <p id="reminder-task-name"
+          class="font-mono text-xs text-neutral-600 border border-dashed border-neutral-300 px-3 py-1.5 w-full"></p>
+      </div>
+      <div class="border-t border-ink bg-subtle p-3 flex gap-3">
+        <button id="reminder-close-btn"
+          class="flex-1 px-4 py-2 bg-ink text-white font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-neutral-800 transition-colors">
+          ANLAŞILDI / KAPAT
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="confirm-modal" class="modal-overlay d-none fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm border-2 border-ink shadow-hard-lg">
+      <div
+        class="border-b border-ink px-5 py-3 bg-subtle font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+        <span class="w-2 h-2 bg-red-600 inline-block"></span>SİLME DOĞRULAMASI // UYARI
+      </div>
+      <div class="p-7 text-center">
+        <div
+          class="w-14 h-14 border-2 border-dashed border-red-600 flex items-center justify-center mx-auto mb-5 font-mono text-xs text-red-600 font-bold">
+          DEL</div>
+        <h3 class="text-lg font-bold uppercase tracking-tight mb-2">Kaydı Sil</h3>
+        <p class="font-mono text-xs text-neutral-600 mb-7 uppercase tracking-wide">Bu kaydı kalıcı olarak silmek
+          istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="confirm-cancel-btn"
+            class="py-3 px-4 bg-white hover:bg-neutral-100 text-neutral-700 border border-ink font-mono text-xs uppercase font-bold tracking-wider transition-all">İptal</button>
+          <button id="confirm-delete-btn"
+            class="py-3 px-4 bg-red-600 hover:bg-red-700 text-white border border-ink font-mono text-xs uppercase font-bold tracking-wider shadow-hard transition-all">Sil
+            ⌫</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAT DELETE MODAL -->
+  <div id="cat-delete-modal" class="modal-overlay d-none fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm border-2 border-ink shadow-hard-lg">
+      <div
+        class="border-b border-ink px-5 py-3 bg-subtle font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+        <span class="w-2 h-2 bg-red-600 inline-block"></span>KATEGORİ SİLME // UYARI
+      </div>
+      <div class="p-7 text-center">
+        <div
+          class="w-14 h-14 border-2 border-dashed border-red-600 flex items-center justify-center mx-auto mb-5 font-mono text-xs text-red-600 font-bold">
+          DEL</div>
+        <h3 class="text-lg font-bold uppercase tracking-tight mb-2">Kategoriyi Sil</h3>
+        <p id="cat-delete-text" class="font-mono text-xs text-neutral-600 mb-7 uppercase tracking-wide">Bu kategoriyi silmek istediğinize emin misiniz?</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="cat-delete-cancel-btn"
+            class="py-3 px-4 bg-white hover:bg-neutral-100 text-neutral-700 border border-ink font-mono text-xs uppercase font-bold tracking-wider transition-all">İptal</button>
+          <button id="cat-delete-confirm-btn"
+            class="py-3 px-4 bg-red-600 hover:bg-red-700 text-white border border-ink font-mono text-xs uppercase font-bold tracking-wider shadow-hard transition-all">Sil
+            ⌫</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- EDIT TASK MODAL -->
+  <div id="edit-modal" class="modal-overlay d-none fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg border-2 border-ink shadow-hard-lg">
+      <div
+        class="border-b border-ink px-5 py-3 bg-subtle font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+        <span class="w-2 h-2 bg-accent inline-block"></span>KAYIT GÜNCELLEME // EDİTÖR
+      </div>
+      <div class="p-6">
+        <label class="block font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2">Görev Adı</label>
+        <input type="text" id="edit-task-input" class="w-full border border-ink px-3 py-2 font-mono text-sm bg-white focus:outline-none mb-4" />
+        
+        <label class="block font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2">Açıklama (İsteğe Bağlı)</label>
+        <input type="text" id="edit-desc-input" class="w-full border border-ink px-3 py-2 font-mono text-sm bg-white focus:outline-none mb-4" />
+        
+        <label class="block font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2">Görev Durumu</label>
+        <div class="relative mb-6" id="custom-status-dropdown">
+          <div id="custom-status-btn" class="w-full border border-ink px-3 py-2.5 font-mono text-sm bg-white text-ink cursor-pointer flex justify-between items-center transition-colors">
+            <span id="custom-status-text">Bekliyor</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+          </div>
+          <div id="custom-status-options" class="absolute left-0 right-0 top-full mt-1 border border-ink bg-white shadow-hard z-10 hidden flex-col">
+            <div class="px-3 py-2 font-mono text-sm hover:bg-neutral-100 cursor-pointer border-b border-ink transition-colors" data-val="Bekliyor">Bekliyor</div>
+            <div class="px-3 py-2 font-mono text-sm hover:bg-neutral-100 cursor-pointer transition-colors" data-val="Tamamlandı">Tamamlandı</div>
+          </div>
+          <input type="hidden" id="edit-status-select" value="Bekliyor">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button id="edit-cancel-btn"
+            class="py-3 px-4 bg-white hover:bg-neutral-100 text-neutral-700 border border-ink font-mono text-xs uppercase font-bold tracking-wider transition-all">İptal</button>
+          <button id="edit-save-btn"
+            class="py-3 px-4 bg-accent hover:bg-blue-700 text-white border border-ink font-mono text-xs uppercase font-bold tracking-wider shadow-hard transition-all">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORY MODAL -->
+  <div id="cat-modal" class="modal-overlay d-none fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm border-2 border-ink shadow-hard-lg">
+      <div
+        class="border-b border-ink px-5 py-3 bg-subtle font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+        <span class="w-2 h-2 bg-ink inline-block"></span>YENİ KATEGORİ OLUŞTUR
+      </div>
+      <div class="p-6">
+        <label class="block font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2">Kategori Adı</label>
+        <input type="text" id="new-cat-name" placeholder="Örn: Müşteri Toplantısı" class="w-full border border-ink px-3 py-2 font-mono text-sm bg-white focus:outline-none mb-6" />
+        
+        <label class="block font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2">Kategori Rengi</label>
+        <div class="flex items-center gap-3 mb-6" id="new-cat-colors">
+          <div class="cat-btn selected border border-ink cursor-pointer" style="background:#64748b;" data-hex="#64748b" data-val="Gri"></div>
+          <div class="cat-btn border border-ink cursor-pointer" style="background:#a1a1aa;" data-hex="#a1a1aa" data-val="Gümüş"></div>
+          <div class="cat-btn border border-ink cursor-pointer" style="background:#ca8a04;" data-hex="#ca8a04" data-val="Altın"></div>
+          <div class="cat-btn border border-ink cursor-pointer" style="background:#065f46;" data-hex="#065f46" data-val="Zümrüt"></div>
+          <div class="cat-btn border border-ink cursor-pointer" style="background:#0f172a;" data-hex="#0f172a" data-val="Okyanus"></div>
+          <div class="cat-btn border border-ink cursor-pointer" style="background:#be123c;" data-hex="#be123c" data-val="Gül"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <button id="cat-cancel-btn"
+            class="py-3 px-4 bg-white hover:bg-neutral-100 text-neutral-700 border border-ink font-mono text-xs uppercase font-bold tracking-wider transition-all">İptal</button>
+          <button id="cat-save-btn"
+            class="py-3 px-4 bg-ink hover:bg-neutral-800 text-white border border-ink font-mono text-xs uppercase font-bold tracking-wider shadow-hard transition-all">Oluştur</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-overlay d-none fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg border-2 border-ink shadow-hard-lg">
+      <div
+        class="border-b border-ink px-5 py-3 bg-ink text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 bg-white inline-block"></span>SİSTEM AYARLARI // KONTROL PANELİ
+        </div>
+        <button id="settings-close-x" class="hover:text-neutral-300">✕</button>
+      </div>
+      <div class="p-6">
+        
+        <!-- Top: User Info & Theme -->
+        <div class="flex items-center gap-5 border-b border-ink pb-6 mb-6">
+          <div class="w-16 h-16 bg-subtle border border-ink flex items-center justify-center font-mono font-bold text-3xl shrink-0" id="modal-avatar">A</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-mono text-[9px] text-neutral-500 uppercase tracking-widest mb-1 truncate">Operatör Kütüğü <span class="text-neutral-400 font-normal">#<span id="modal-uid">***</span></span></div>
+            <div class="font-bold text-lg uppercase leading-none mb-1 truncate" id="modal-name">Yönetici</div>
+            <div class="font-mono text-[10px] text-ink uppercase truncate" id="modal-email">admin@domain.com</div>
+            <div class="font-mono text-[9px] font-bold text-accent mt-2 uppercase bg-blue-50 inline-block px-2 py-0.5 border border-accent" id="modal-plan">STANDART KULLANICI</div>
+          </div>
+          <div class="shrink-0 text-right">
+             <button id="modal-theme-toggle" class="flex flex-col items-center justify-center border-2 border-ink bg-white hover:bg-neutral-100 transition-colors px-3 py-2 w-24">
+               <span class="font-mono text-[9px] font-bold uppercase tracking-widest mb-2" id="theme-knob-text">Gece Modu</span>
+               <div class="w-10 h-4 border border-ink bg-subtle relative transition-colors" id="theme-knob-bg">
+                  <div id="theme-knob" class="w-4 h-4 bg-ink absolute left-0 top-0 transition-all" style="top: -1px; left: -1px;"></div>
+               </div>
+             </button>
+          </div>
+        </div>
+
+        <!-- Name Edit -->
+        <div class="border border-ink p-4 mb-4">
+          <div class="flex justify-between items-center cursor-pointer" id="toggle-name-edit">
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest">Operatör İsmi</div>
+            <div class="font-mono text-[10px] text-neutral-500 uppercase flex items-center gap-2">
+              <span id="display-name-val" class="font-bold text-ink">Yönetici</span>
+              <span class="border border-ink px-2 py-0.5 text-[9px] bg-subtle hover:bg-neutral-200 text-ink transition-colors">DEĞİŞTİR ✎</span>
+            </div>
+          </div>
+          <div id="name-edit-container" class="hidden mt-4 pt-4 border-t border-dashed border-ink flex gap-3">
+            <input type="text" id="modal-name-input" class="w-full border border-ink px-3 py-2 font-mono text-xs bg-white focus:outline-none" placeholder="YENİ İSİM">
+            <button id="modal-save-name-btn" class="px-6 py-2 bg-ink text-white hover:bg-neutral-800 border border-ink font-mono text-[10px] uppercase font-bold tracking-widest transition-colors shrink-0">KAYDET</button>
+          </div>
+        </div>
+
+        <!-- Pwd Edit -->
+        <div class="border border-ink p-4 mb-6">
+          <div class="flex justify-between items-center cursor-pointer" id="toggle-pwd-edit">
+            <div class="font-mono text-[10px] font-bold uppercase tracking-widest">Güvenlik (Şifre)</div>
+            <div class="font-mono text-[10px] text-neutral-500 uppercase flex items-center gap-2">
+              <span class="font-bold text-ink">••••••••</span>
+              <span class="border border-ink px-2 py-0.5 text-[9px] bg-subtle hover:bg-neutral-200 text-ink transition-colors">DEĞİŞTİR ✎</span>
+            </div>
+          </div>
+          <div id="pwd-edit-container" class="hidden mt-4 pt-4 border-t border-dashed border-ink flex flex-col gap-3">
+            <input type="password" id="modal-old-pwd-input" class="w-full border border-ink px-3 py-2 font-mono text-xs bg-white focus:outline-none" placeholder="MEVCUT ŞİFRE (DOĞRULAMA İÇİN)">
+            <div class="flex gap-3">
+              <input type="password" id="modal-pwd-input" class="w-full border border-ink px-3 py-2 font-mono text-xs bg-white focus:outline-none" placeholder="YENİ ŞİFRE">
+              <button id="modal-save-pwd-btn" class="px-6 py-2 bg-ink text-white hover:bg-neutral-800 border border-ink font-mono text-[10px] uppercase font-bold tracking-widest transition-colors shrink-0">GÜNCELLE</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center">
+          <div class="font-mono text-[9px] text-neutral-400 uppercase tracking-widest">
+            Sistem: Render Global / v2.5.0
+          </div>
+          <button id="modal-logout-btn" class="px-4 py-2 border border-red-600 text-red-600 hover:bg-red-600 hover:text-white font-mono text-[10px] font-bold uppercase tracking-widest transition-colors">
+            Oturumu Kapat
+          </button>
+        </div>
+
+      </div>
+      <div class="border-t border-ink bg-subtle p-3 flex">
+        <button id="settings-close-btn"
+          class="w-full py-3 px-4 bg-ink hover:bg-neutral-800 text-white border border-ink font-mono text-xs uppercase font-bold tracking-wider transition-all">Paneli Kapat</button>
+      </div>
+    </div>
+
+  <!-- HIDDEN JS COMPATIBILITY -->
+  <div style="display:none;">
+    <div id="reminder-trigger"><span>Yok</span></div>
+    <div id="reminder-options">
+      <div class="custom-option" data-value="0">0</div>
+    </div>
+    <input type="text" id="custom-reminder">
+    <input type="text" id="custom-category">
+    <div id="category-trigger"></div>
+    <div id="category-options"></div>
+    <div id="settings-container"></div>
+    <div id="settings-name"></div>
+    <div id="settings-email"></div>
+    <div id="settings-avatar-letter"></div>
+    <button id="edit-name-btn"></button>
+    <button id="request-notification-btn"></button>
+    <button id="theme-toggle-btn"></button>
+    <button id="auth-theme-toggle-btn"></button>
+    <input type="hidden" id="reminder-offset">
+  </div>
+
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/tr.js"></script>
+  <script>
+    function updateClock() {
+      const el = document.getElementById('date-display');
+      if (!el) return;
+      const now = new Date();
+      const days = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'];
+      const d = String(now.getDate()).padStart(2, '0');
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const y = now.getFullYear();
+      const h = String(now.getHours()).padStart(2, '0');
+      const mi = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      el.textContent = days[now.getDay()] + ' ' + y + '.' + m + '.' + d + ' — ' + h + ':' + mi + ':' + s + ' UTC+3';
+    }
+    updateClock(); setInterval(updateClock, 1000);
+  </script>
+  <script src="config.js"></script>
+  <script src="app.js?v=72"></script>
+</body>
+
+</html>
