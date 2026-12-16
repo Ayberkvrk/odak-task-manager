@@ -513,11 +513,6 @@
         </div>
 
         <div class="border-t border-ink bg-subtle">
-            <button id="nav-pricing-btn"
-              class="w-full px-6 py-4 flex items-center justify-between font-mono text-[11px] uppercase font-bold text-accent hover:bg-white hover:text-blue-800 tracking-wider text-left transition-colors group border-b border-ink">
-              <span class="flex items-center gap-2">✦ ÜYELİK & PLANLAR</span>
-              <span class="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
-            </button>
             <button id="install-app-btn"
               class="hidden w-full px-6 py-4 items-center justify-between font-mono text-[11px] uppercase font-bold text-ink bg-[#0044FF]/10 hover:bg-[#0044FF]/20 tracking-wider text-left transition-colors group border-b border-ink">
               <span class="flex items-center gap-2">📱 UYGULAMAYI İNDİR</span>
@@ -647,77 +642,6 @@
             </div>
             <ul id="task-list"
               class="w-full flex-1 border border-ink bg-white min-h-[300px] divide-y divide-ink flex flex-col"></ul>
-          </section>
-
-          <!-- PRICING CONTAINER (Gizli) -->
-          <section id="pricing-container" class="flex-1 hidden flex-col p-6 overflow-y-auto">
-            <div class="max-w-4xl w-full mx-auto pb-10">
-              <h2 class="font-mono text-2xl font-bold uppercase tracking-widest text-ink mb-2">Abonelik & Planlar</h2>
-              <p class="font-mono text-xs text-neutral-500 uppercase tracking-widest mb-10 pb-4 border-b border-ink">Uygulama İçi Ayrıcalıkları Keşfedin ve İş Akışınızı Hızlandırın</p>
-
-              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Free Plan -->
-                <div class="border-2 border-ink p-8 flex flex-col bg-white">
-                  <div class="font-mono text-[10px] uppercase font-bold tracking-widest text-neutral-500 mb-2">Mevcut Plan</div>
-                  <div class="font-mono text-2xl font-bold uppercase tracking-widest text-ink mb-1">Standart</div>
-                  <div class="font-mono text-xl font-bold text-ink mb-8">₺0 <span class="text-xs text-neutral-500 font-normal">/ay</span></div>
-                  
-                  <ul class="font-mono text-[11px] text-ink space-y-4 mb-10 flex-1 flex flex-col uppercase tracking-wide">
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Temel Görev Yönetimi</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Sürükle Bırak Sıralama</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Tarayıcı Bildirimleri</li>
-                    <li class="flex items-start gap-3 text-neutral-400"><span class="text-neutral-300 font-bold mt-0.5">✕</span> Özel Renk ve Kategoriler</li>
-                    <li class="flex items-start gap-3 text-neutral-400"><span class="text-neutral-300 font-bold mt-0.5">✕</span> Projesel Etiketleme</li>
-                    <li class="flex items-start gap-3 text-neutral-400"><span class="text-neutral-300 font-bold mt-0.5">✕</span> E-Posta Hatırlatıcıları</li>
-                  </ul>
-                  
-                  <button class="w-full py-3.5 bg-neutral-200 text-neutral-500 font-mono text-xs font-bold uppercase tracking-widest border border-neutral-300 cursor-not-allowed">
-                    Mevcut Paket
-                  </button>
-                </div>
-
-                <!-- Pro Plan (Monthly) -->
-                <div class="border-2 border-ink p-8 flex flex-col bg-white relative">
-                  <div class="font-mono text-[10px] uppercase font-bold tracking-widest text-accent mb-2">Premium (Aylık)</div>
-                  <div class="font-mono text-2xl font-bold uppercase tracking-widest text-ink mb-1">Odak Pro</div>
-                  <div class="font-mono text-xl font-bold text-ink mb-8">₺39 <span class="text-xs text-neutral-500 font-normal">/ay</span></div>
-                  
-                  <ul class="font-mono text-[11px] text-ink space-y-4 mb-10 flex-1 flex flex-col uppercase tracking-wide">
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Tüm Standart Özellikler</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Özel Renk ve Kategoriler</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Projesel Etiketleme</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> E-Posta Hatırlatıcıları</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> İleri Düzey Önceliklendirme</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Öncelikli Destek</li>
-                  </ul>
-                  
-                  <button class="w-full py-3.5 bg-white hover:bg-neutral-100 text-ink font-mono text-xs font-bold uppercase tracking-widest border border-ink transition-all flex items-center justify-center gap-2" onclick="upgradeToPro()">
-                    <span>Aylık Başla</span>
-                  </button>
-                </div>
-
-                <!-- Pro Plan (Yearly) -->
-                <div class="border-2 border-accent p-8 flex flex-col bg-blue-50/30 relative overflow-hidden shadow-hard">
-                  <div class="absolute top-6 right-6 bg-accent text-white font-mono text-[9px] uppercase font-bold tracking-widest px-2.5 py-1">En Avantajlı</div>
-                  <div class="font-mono text-[10px] uppercase font-bold tracking-widest text-accent mb-2">Premium (Yıllık)</div>
-                  <div class="font-mono text-2xl font-bold uppercase tracking-widest text-ink mb-1">Odak Pro</div>
-                  <div class="font-mono text-xl font-bold text-ink mb-8">₺390 <span class="text-xs text-neutral-500 font-normal">/yıl (Aylık ₺32.5)</span></div>
-                  
-                  <ul class="font-mono text-[11px] text-ink space-y-4 mb-10 flex-1 flex flex-col uppercase tracking-wide">
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Tüm Standart Özellikler</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Özel Renk ve Kategoriler</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Projesel Etiketleme</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> E-Posta Hatırlatıcıları</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> İleri Düzey Önceliklendirme</li>
-                    <li class="flex items-start gap-3"><span class="text-accent font-bold mt-0.5">✓</span> Öncelikli Destek</li>
-                  </ul>
-                  
-                  <button class="w-full py-3.5 bg-accent hover:bg-blue-700 active:bg-blue-800 text-white font-mono text-xs font-bold uppercase tracking-widest border border-ink shadow-hard transition-all flex items-center justify-center gap-2" onclick="upgradeToPro()">
-                    <span>Yıllık Geç</span> <span>→</span>
-                  </button>
-                </div>
-              </div>
-            </div>
           </section>
 
         </div>
@@ -900,7 +824,6 @@
             <div class="font-mono text-[9px] text-neutral-500 uppercase tracking-widest mb-1 truncate">Operatör Kütüğü <span class="text-neutral-400 font-normal">#<span id="modal-uid">***</span></span></div>
             <div class="font-bold text-lg uppercase leading-none mb-1 truncate" id="modal-name">Yönetici</div>
             <div class="font-mono text-[10px] text-ink uppercase truncate" id="modal-email">admin@domain.com</div>
-            <div class="font-mono text-[9px] font-bold text-accent mt-2 uppercase bg-blue-50 inline-block px-2 py-0.5 border border-accent" id="modal-plan">STANDART KULLANICI</div>
           </div>
           <div class="shrink-0 text-right">
              <button id="modal-theme-toggle" class="flex flex-col items-center justify-center border-2 border-ink bg-white hover:bg-neutral-100 transition-colors px-3 py-2 w-24">

@@ -348,15 +348,7 @@ function showDashboard() {
 const categoryValue = document.getElementById('category-value');
 document.querySelectorAll('.cat-btn').forEach(btn => {
     btn.addEventListener('click', function() {
-        const isPro = currentUser?.user_metadata?.plan_type === 'pro';
         const val = this.getAttribute('data-val');
-        
-        // Eğer PRO değilse ve renkli kategori seçmeye çalışıyorsa (boş olan varsayılan hariç)
-        if (!isPro && val !== '') {
-            showToast('Özel renkler ve kategoriler sadece PRO üyeler içindir! Yükseltmek için menüden "ÜYELİK & PLANLAR" sekmesine gidin.', 'error');
-            return;
-        }
-        
         document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
         this.classList.add('selected');
         if (categoryValue) categoryValue.value = val;
@@ -471,11 +463,9 @@ document.querySelectorAll('.sidebar-nav .task-tab').forEach(tab => {
         const addTaskBox       = document.querySelector('.add-task-box');
         const taskListContainer = document.querySelector('.task-list-container');
         const settingsContainer = document.getElementById('settings-container');
-        const pricingContainer  = document.getElementById('pricing-container');
 
         if (taskListContainer) taskListContainer.style.display = 'flex';
         if (settingsContainer) settingsContainer.style.display = 'none';
-        if (pricingContainer) pricingContainer.style.display = 'none';
 
         const titles = {
             all:       ['Kayıt Panosu',       'Görevlerinizi profesyonelce yönetin.'],
@@ -500,31 +490,6 @@ document.querySelectorAll('.sidebar-nav .task-tab').forEach(tab => {
         renderTasks();
     });
 });
-
-// ─── PRICING TOGGLE ───────────────────────────────────────────────────────────
-const navPricingBtn = document.getElementById('nav-pricing-btn');
-if (navPricingBtn) {
-    navPricingBtn.addEventListener('click', () => {
-        const taskListContainer = document.querySelector('.task-list-container');
-        const settingsContainer = document.getElementById('settings-container');
-        const pricingContainer  = document.getElementById('pricing-container');
-        const headerTitle      = document.querySelector('header h3');
-        const headerDesc       = document.querySelector('header p#date-display');
-        const addTaskBox       = document.querySelector('.add-task-box');
-
-        if (taskListContainer) taskListContainer.style.display = 'none';
-        if (settingsContainer) settingsContainer.style.display = 'none';
-        if (pricingContainer) pricingContainer.style.display = 'flex';
-        if (addTaskBox) addTaskBox.style.display = 'none';
-
-        if (headerTitle) headerTitle.innerText = 'ÜYELİK & PLANLAR';
-        if (headerDesc) headerDesc.innerText = 'ABONELİK SEÇENEKLERİ';
-        
-        document.querySelectorAll('.sidebar-nav .task-tab').forEach(t => t.classList.remove('active-tab'));
-        if (typeof closeSidebar === 'function' && window.innerWidth <= 1024) closeSidebar();
-        playClickSound();
-    });
-}
 
 // ─── KATEGORİLER TOGGLE ───────────────────────────────────────────────────────
 const categoryToggle = document.getElementById('category-toggle');
@@ -1169,32 +1134,6 @@ setInterval(async () => {
 
 }, 1000); // Saniyede bir kontrol et (Anlık tepki için)
 
-// ─── PRO PAKETE YÜKSELTME MANTIĞI ────────────────────────────────────────────
-window.upgradeToPro = async () => {
-    if (!currentUser) return showToast('Lütfen önce giriş yapın.', 'error');
-    if (currentUser.user_metadata?.plan_type === 'pro') {
-        return showToast('Zaten PRO plana sahipsiniz!', 'success');
-    }
-    
-    showToast('Ödeme sistemi atlanıyor, hesabınız PRO olarak güncelleniyor...', 'success');
-    const btns = document.querySelectorAll('#pricing-container button');
-    btns.forEach(b => { b.disabled = true; b.style.opacity = '0.5'; });
-    
-    try {
-        const data = await apiFetch('/auth/upgrade', { method: 'POST' });
-        currentUser = data.user;
-        playCompleteSound();
-        showToast(data.message || 'Tebrikler! PRO pakete geçtiniz! 🚀', 'success');
-        setTimeout(() => {
-            document.querySelector('.task-tab[data-filter="all"]').click(); // Panoya dön
-        }, 2000);
-    } catch (err) {
-        showToast('Yükseltme başarısız: ' + err.message, 'error');
-    } finally {
-        btns.forEach(b => { b.disabled = false; b.style.opacity = '1'; });
-    }
-};
-
 // ─── MODAL KONTROLLERİ (AYARLAR, DÜZENLE, KATEGORİ) ──────────────────────────
 
 // 1. Ayarlar Modalı
@@ -1209,17 +1148,14 @@ const modalNameInput = document.getElementById('modal-name-input');
 const modalSaveNameBtn = document.getElementById('modal-save-name-btn');
 const modalThemeToggle = document.getElementById('modal-theme-toggle');
 
-const modalPlan = document.getElementById('modal-plan');
 
 if (topSettingsBtn) {
     topSettingsBtn.addEventListener('click', () => {
         if (!currentUser) return;
         if (typeof closeSidebar === 'function' && window.innerWidth <= 1024) closeSidebar();
         let displayName = currentUser.user_metadata?.full_name || currentUser.email.split('@')[0];
-        let planType = currentUser.user_metadata?.plan_type === 'pro' ? 'ODAK PRO' : 'STANDART KULLANICI';
         if (modalName) modalName.innerText = displayName;
         if (modalEmail) modalEmail.innerText = currentUser.email;
-        if (modalPlan) modalPlan.innerText = planType;
         if (modalAvatar) modalAvatar.innerText = displayName.charAt(0).toUpperCase();
         if (modalNameInput) modalNameInput.value = displayName;
         const displayNameVal = document.getElementById('display-name-val');
@@ -1367,9 +1303,6 @@ newCatColors.forEach(btn => {
 
 if (addCustomCatBtn) {
     addCustomCatBtn.addEventListener('click', () => {
-        if (currentUser?.user_metadata?.plan_type !== 'pro') {
-            return showToast('Özel kategori oluşturmak sadece PRO üyeler içindir!', 'error');
-        }
         if (catModal) catModal.classList.remove('d-none');
         if (newCatName) newCatName.value = '';
     });

@@ -14,7 +14,7 @@ A full-stack to-do app with user accounts, categories, due dates and reminders. 
 - Real-time late task detection and sound alerts generated with the Web Audio API
 - Installable as a PWA (manifest and service worker)
 - Optional reminder e-mails through EmailJS (off by default, configured in `frontend/config.js`)
-- Optional mirroring of tasks and categories to Firestore
+- Optional mirroring of tasks and categories to Firestore (see below)
 - Input validation with Zod; every query is scoped to the signed-in user
 
 ## Project structure
@@ -69,13 +69,16 @@ They cover authentication (Bearer token and cookie), signup and task validation,
 
 Secrets are read from environment variables only. `.env` and service account files are git-ignored.
 
+## Why Firestore?
+
+Supabase (PostgreSQL) is the source of truth. The Firestore copy is an experiment I added to learn how to keep a relational and a document database in sync: every create, update and delete is written to Supabase first and then mirrored to Firestore. If the Firestore write fails, the request still succeeds and the error is only logged, so Firestore can never block the app. It is off unless `FIREBASE_SERVICE_ACCOUNT` is set.
+
 ## Reminder e-mails (optional)
 
 Fill in `publicKey`, `serviceId` and `templateId` in `frontend/config.js` with your own [EmailJS](https://www.emailjs.com) account to send an e-mail when a task is due. Restrict the allowed domains in the EmailJS dashboard so nobody else can use your quota. When the values are empty, the feature is disabled.
 
 ## Notes
 
-- The "Pro" upgrade button is a demo of a plan flag stored in the user's metadata. There is no payment integration, so it should not be used for real access control.
 - This was built as a learning project during my internship.
 
 ## License

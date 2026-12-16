@@ -40,7 +40,7 @@ if (!SUPABASE_URL || !SUPABASE_KEY) {
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 app.get('/', (req, res) => {
-    res.send('Todo Backend is running! Professional Edition.');
+    res.json({ status: 'ok' });
 });
 
 // Middleware - Token Doğrulama
@@ -161,31 +161,6 @@ app.put('/api/auth/user', authenticateUser, async (req, res) => {
     }
 });
 
-// Auth - Pro Pakete Yükselt
-app.post('/api/auth/upgrade', authenticateUser, async (req, res) => {
-    try {
-        // Doğrudan REST çağrısı ile kullanıcıyı güncelleyelim, Supabase SDK session hatası verirse bunu atlatırız.
-        const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-            method: 'PUT',
-            headers: {
-                'Authorization': `Bearer ${req.token}`,
-                'apikey': SUPABASE_KEY,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ data: { plan_type: 'pro' } })
-        });
-        const result = await response.json();
-        
-        if (!response.ok) {
-            return res.status(400).json({ error: result.msg || result.message || 'Supabase hatası' });
-        }
-        
-        res.json({ message: "Pro pakete geçildi!", user: result });
-    } catch(err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
 // Kategoriler - Getir
 app.get('/api/categories', authenticateUser, async (req, res) => {
     const { data, error } = await supabase
@@ -211,7 +186,7 @@ app.post('/api/categories', authenticateUser, async (req, res) => {
     
     const category = data[0];
     
-    // Aynı veriyi Firestore'a da yedekle (Çift Motor / Dual-Database)
+    // Optional: mirror the row to Firestore (see README)
     try {
         await firestore?.collection('users').doc(req.user.id).collection('categories').doc(category.id).set({
             name,
